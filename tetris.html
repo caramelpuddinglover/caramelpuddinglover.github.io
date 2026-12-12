@@ -3,20 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tetris</title>
-<meta name="description" content="A small, fast browser Tetris. Keyboard and touch controls, hold piece, ghost drop and level progression.">
-<meta name="theme-color" content="#0d1014">
+<title>Tetris — Chloe Chan</title>
+<meta name="description" content="A small browser Tetris built with vanilla JavaScript. Keyboard and touch controls, hold piece, ghost drop and level progression.">
+<meta name="theme-color" content="#faf8f4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0d1014;
-  --panel: #151a21;
-  --panel-line: #232b35;
-  --ink: #e8edf3;
-  --muted: #8792a2;
-  --accent: #5fd0c4;
-  --board: #090c10;
+  --paper: #faf8f4;
+  --card: #ffffff;
+  --ink: #17181a;
+  --muted: #6d6b65;
+  --line: #e3ded4;
+  --accent: #2f5d50;
+  --board: #0d0f12;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --radius: 12px;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121311;
+    --card: #191b18;
+    --ink: #f2f0ea;
+    --muted: #9c9990;
+    --line: #2b2c28;
+    --accent: #86c3b1;
+    --board: #0a0b0a;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -25,12 +41,10 @@ html, body { height: 100%; }
 
 body {
   margin: 0;
-  padding: 24px 20px 32px;
-  background:
-    radial-gradient(900px 520px at 50% -10%, #16202b 0%, transparent 70%),
-    var(--bg);
+  padding: 22px 20px 30px;
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font);
+  font-family: var(--font-sans);
   display: flex;
   justify-content: center;
   -webkit-font-smoothing: antialiased;
@@ -40,26 +54,40 @@ body {
   width: min(760px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   margin-block: auto;
 }
 
 /* masthead */
 
-.masthead {
+.masthead { display: flex; flex-direction: column; gap: 6px; }
+
+.back {
+  align-self: flex-start;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.back:hover { color: var(--ink); }
+
+.bar {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
 }
 
 .masthead h1 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
 .keys {
@@ -68,20 +96,20 @@ body {
   color: var(--muted);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   flex-wrap: wrap;
 }
 
 kbd {
-  font-family: var(--font);
+  font-family: var(--font-sans);
   font-size: 10px;
   line-height: 1;
   padding: 4px 5px;
-  border: 1px solid var(--panel-line);
+  border: 1px solid var(--line);
   border-bottom-width: 2px;
   border-radius: 5px;
   color: var(--ink);
-  background: var(--panel);
+  background: var(--card);
   margin-left: 6px;
 }
 .keys kbd:first-child { margin-left: 0; }
@@ -91,24 +119,24 @@ kbd {
 .app {
   display: grid;
   grid-template-columns: 84px minmax(0, auto) 96px;
-  gap: 16px;
+  gap: 14px;
   justify-content: center;
   align-items: start;
 }
 
 .app > * { min-width: 0; }
 
-.side { display: flex; flex-direction: column; gap: 12px; }
+.side { display: flex; flex-direction: column; gap: 10px; }
 
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 10px 12px;
+  padding: 9px 9px 11px;
 }
 
 .panel h2 {
-  margin: 0 0 8px;
+  margin: 0 0 7px;
   font-size: 9px;
   font-weight: 500;
   letter-spacing: .16em;
@@ -118,14 +146,14 @@ kbd {
 
 .panel canvas { display: block; width: 100%; max-width: 100%; }
 
-#hold { height: 54px; }
-#next { height: 168px; }
+#hold { height: 52px; }
+#next { height: 162px; }
 
 .stat {
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 9px 11px 10px;
+  padding: 8px 10px 9px;
 }
 
 .stat span {
@@ -134,7 +162,7 @@ kbd {
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .stat strong {
@@ -148,13 +176,12 @@ kbd {
 
 .stage {
   position: relative;
-  height: min(70vh, 640px);
+  height: min(66vh, 600px);
   aspect-ratio: 1 / 2;
   border-radius: var(--radius);
   overflow: hidden;
-  border: 1px solid var(--panel-line);
+  border: 1px solid var(--line);
   background: var(--board);
-  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .9);
 }
 
 #board { display: block; width: 100%; height: 100%; max-width: 100%; }
@@ -166,11 +193,10 @@ kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 9px;
   padding: 24px;
   text-align: center;
-  background: rgba(9, 12, 16, .92);
-  backdrop-filter: blur(3px);
+  background: var(--paper);
   transition: opacity .25s ease;
 }
 
@@ -186,36 +212,36 @@ kbd {
 
 .overlay h2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
   letter-spacing: -0.01em;
 }
 
 .overlay p#ovText {
   margin: 0;
-  max-width: 30ch;
+  max-width: 28ch;
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
 }
 
 .overlay button {
-  margin-top: 8px;
+  margin-top: 6px;
   height: 40px;
   padding: 0 26px;
   border: 0;
   border-radius: 999px;
-  background: var(--accent);
-  color: #08211e;
-  font-family: var(--font);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .02em;
   cursor: pointer;
-  transition: transform .15s ease, filter .15s ease;
+  transition: transform .15s ease, opacity .15s ease;
 }
-.overlay button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.overlay button:hover { transform: translateY(-1px); opacity: .92; }
 .overlay button:active { transform: translateY(0); }
 
 /* touch controls */
@@ -227,19 +253,19 @@ kbd {
 }
 
 .touch button {
-  height: 46px;
-  border: 1px solid var(--panel-line);
+  height: 44px;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--card);
   color: var(--ink);
-  font-family: var(--font);
+  font-family: var(--font-sans);
   font-size: 16px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.touch button:active { background: #1d242d; }
+.touch button:active { background: var(--line); }
 
 .footnote {
   margin: 0;
@@ -247,24 +273,20 @@ kbd {
   font-size: 11px;
   color: var(--muted);
 }
+.footnote a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+.footnote a:hover { color: var(--ink); }
 
 /* narrow screens */
 
 @media (max-width: 700px) {
-  body { padding: 16px 14px 24px; }
+  body { padding: 16px 14px 22px; }
 
-  .app {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
+  .app { grid-template-columns: minmax(0, 1fr); gap: 9px; }
 
-  .side-left {
-    flex-direction: row;
-    align-items: stretch;
-  }
+  .side-left { flex-direction: row; align-items: stretch; }
   .side-left .panel:first-child { flex: 0 0 84px; }
   .side-left .panel:last-child { flex: 1; }
-  #next { height: 54px; }
+  #next { height: 52px; }
 
   .side-right {
     display: grid;
@@ -278,20 +300,21 @@ kbd {
 
   .stage {
     justify-self: center;
-    width: min(100%, calc((100dvh - 310px) / 2));
+    width: min(100%, calc((100dvh - 300px) / 2));
     height: auto;
   }
 
+  .masthead h1 { font-size: 28px; }
   .keys { display: none; }
   .touch { display: grid; }
 }
 
 @media (max-height: 720px) and (min-width: 701px) {
-  .stage { height: min(64vh, 560px); }
+  .stage { height: min(60vh, 520px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay, .overlay button { transition: none; }
+  .overlay, .overlay button, .back { transition: none; }
 }
 </style>
 </head>
@@ -300,15 +323,18 @@ kbd {
 <main class="shell">
 
   <header class="masthead">
-    <h1>Tetris</h1>
-    <p class="keys">
-      <kbd>←</kbd><kbd>→</kbd> move
-      <kbd>↓</kbd> soft drop
-      <kbd>↑</kbd> rotate
-      <kbd>space</kbd> hard drop
-      <kbd>C</kbd> hold
-      <kbd>P</kbd> pause
-    </p>
+    <a class="back" href="index.html">← Chloe Chan</a>
+    <div class="bar">
+      <h1>Tetris</h1>
+      <p class="keys">
+        <kbd>←</kbd><kbd>→</kbd> move
+        <kbd>↓</kbd> soft drop
+        <kbd>↑</kbd> rotate
+        <kbd>space</kbd> drop
+        <kbd>C</kbd> hold
+        <kbd>P</kbd> pause
+      </p>
+    </div>
   </header>
 
   <div class="app">
@@ -352,7 +378,7 @@ kbd {
     <button type="button" data-act="hold" aria-label="Hold piece">H</button>
   </div>
 
-  <p class="footnote">Built with vanilla JavaScript and a single canvas. No dependencies.</p>
+  <p class="footnote">Vanilla JavaScript, one canvas, no dependencies. <a href="index.html">Back to the profile</a></p>
 
 </main>
 
